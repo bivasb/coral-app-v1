@@ -34,6 +34,10 @@ class SessionManager extends EventEmitter {
               name: "interface",
               description: "User interface agent for interaction",
               options: {
+                OPENAI_API_KEY: {
+                  type: "string",
+                  value: "[REDACTED]"
+                },
                 DEEPSEEK_API_KEY: {
                   type: "string",
                   value: "[REDACTED]"
