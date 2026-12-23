@@ -34,6 +34,7 @@ def run(args, cwd=None, data=None):
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if result.returncode:
         # Never echo command arguments, source text, credentials or tool output.
+        print('Command failed:', args[0], 'exit', result.returncode, file=sys.stderr)
         raise RuntimeError('A cleanup command failed; no remote fallback was attempted.')
     return result.stdout
 
@@ -71,7 +72,7 @@ def publish_encrypted_backup(path):
                   'user.email=credential-backup@users.noreply.github.com',
                   'commit-tree', tree, '-m', 'Encrypted recovery backup'], cwd=BARE).decode().strip()
     branch = 'refs/heads/credential-backup-' + os.environ['GITHUB_RUN_ID']
-    git('push', '--force-with-lease=' + branch + ':', 'origin', commit + ':' + branch)
+    git('-c', 'remote.origin.mirror=false', 'push', '--force-with-lease=' + branch + ':', 'origin', commit + ':' + branch)
     print(json.dumps({'encrypted_backup_branch': branch, 'encrypted_file': path.name + '.b64'}))
 
 
