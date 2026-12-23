@@ -6,8 +6,14 @@ For multi-agent application developers.
 
 ## How it works
 
-```text
-Browser UI ↔ Express / Socket.IO ↔ Coral agents
+```mermaid
+flowchart TD
+    U[Browser chat] <-->|Socket.IO| B[Express backend]
+    B <--> S[Session manager]
+    S <-->|Threads and messages| C[Coral server]
+    C <--> A[Registered agents]
+    A --> Q[User question via MCP]
+    Q --> U
 ```
 
 > Development integration; configure your own credentials.
