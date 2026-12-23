@@ -36,11 +36,11 @@ class SessionManager extends EventEmitter {
               options: {
                 OPENAI_API_KEY: {
                   type: "string",
-                  value: "[REDACTED]"
+                  value: process.env.OPENAI_API_KEY || ""
                 },
                 DEEPSEEK_API_KEY: {
                   type: "string",
-                  value: "[REDACTED]"
+                  value: process.env.DEEPSEEK_API_KEY || ""
                 }
               },
               systemPrompt: "You are a helpful interface agent that facilitates user interactions.",
@@ -62,19 +62,19 @@ class SessionManager extends EventEmitter {
               options: {
                 DEEPSEEK_API_KEY: {
                   type: "string",
-                  value: "[REDACTED]"
+                  value: process.env.DEEPSEEK_API_KEY || ""
                 },
                 QDRANT_API_KEY: {
                   type: "string",
-                  value: "[REDACTED]"
+                  value: process.env.QDRANT_API_KEY || ""
                 },
                 QDRANT_URL: {
                   type: "string",
-                  value: "[REDACTED]"
+                  value: process.env.QDRANT_URL || ""
                 },
                 CODESTRAL_API_KEY: {
                   type: "string", 
-                  value: "[REDACTED]"
+                  value: process.env.CODESTRAL_API_KEY || ""
                 }
               },
               systemPrompt: "You are a unified debugging agent that handles complete debugging workflows.",
@@ -94,7 +94,7 @@ class SessionManager extends EventEmitter {
         }
       };
 
-      console.log('Creating session with data:', JSON.stringify(sessionData, null, 2));
+      console.log('Creating agent session');
 
       const result = await this.makeHttpRequest({
         hostname: this.config.host,
