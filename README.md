@@ -1,4 +1,16 @@
-# coral-app-v1
+# Coral Agent Interface
+
+**Interact with Coral Protocol agents through a web interface.**
+
+For multi-agent application developers.
+
+## How it works
+
+```text
+Browser UI ↔ Express / Socket.IO ↔ Coral agents
+```
+
+> Development integration; configure your own credentials.
 
 A Node.js/Express frontend application for interacting with Coral Protocol agents through WebSocket connections and custom MCP tools.
 
@@ -47,3 +59,7 @@ open http://localhost:3000
 ## License
 
 MIT License
+
+---
+
+Explore more AI and engineering projects on [Bibhash Biswas's GitHub profile](https://github.com/bivasb).
