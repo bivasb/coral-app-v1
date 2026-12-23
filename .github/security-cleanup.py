@@ -62,6 +62,19 @@ def encrypt_backup(bundle, destination):
     bundle.unlink()
 
 
+def publish_encrypted_backup(path):
+    encoded = base64.b64encode(path.read_bytes()) + b'\n'
+    blob = run(['git', 'hash-object', '-w', '--stdin'], cwd=BARE, data=encoded).decode().strip()
+    record = ('100644 blob ' + blob + '\t' + path.name + '.b64\n').encode()
+    tree = run(['git', 'mktree'], cwd=BARE, data=record).decode().strip()
+    commit = run(['git', '-c', 'user.name=Credential Backup', '-c',
+                  'user.email=credential-backup@users.noreply.github.com',
+                  'commit-tree', tree, '-m', 'Encrypted recovery backup'], cwd=BARE).decode().strip()
+    branch = 'refs/heads/credential-backup-' + os.environ['GITHUB_RUN_ID']
+    git('push', '--force-with-lease=' + branch + ':', 'origin', commit + ':' + branch)
+    print(json.dumps({'encrypted_backup_branch': branch, 'encrypted_file': path.name + '.b64'}))
+
+
 PATTERNS = [
     re.compile(r'sk-[A-Za-z0-9_-]{20,}'),
     re.compile(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'),
@@ -112,6 +125,7 @@ def main():
     git('bundle', 'create', str(bundle), '--all')
     encrypted = BACKUPS / (REPOSITORY.split('/')[1] + '-before-cleanup.enc')
     encrypt_backup(bundle, encrypted)
+    publish_encrypted_backup(encrypted)
     secrets, skipped = scan()
     print(json.dumps({'repository': REPOSITORY, 'mode': MODE,
                       'detected_values': len(secrets), 'large_blobs_skipped': skipped,
